@@ -420,6 +420,14 @@ function resolveExpenseType(types: readonly ExpenseType[], text: string): { id: 
       hint: `Pass one id: ${candidates.slice(0, 15).map(describe).join('; ')}.`,
     });
   }
+  // The caller named a category header: say so, and offer the types under it.
+  const category = all.find((t) => isCategory(t) && [t.id, t.name, t.code].some((v) => norm(v) === want));
+  if (category) {
+    const members = withId.filter((t) => t.parentName === category.name);
+    throw new McpToolError(`"${text}" is a category of expense types, not one itself.`, {
+      hint: `Pass one of its types: ${members.slice(0, 15).map(describe).join('; ')}.`,
+    });
+  }
   throw new McpToolError(`"${text}" is not an expense type this report's policy allows.`, {
     hint: 'List the allowed ones with concur_list_expense_types and pass an id or exact name.',
   });

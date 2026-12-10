@@ -416,13 +416,22 @@ describe('concur_create_expense', () => {
     });
 
     it.each([
-      ['LODGE', 'is not an expense type'],
-      ['01. Travel Expenses', 'is not an expense type'],
+      ['LODGE', 'is a category'],
+      ['01. Travel Expenses', 'is a category'],
       ['other', 'matches 2 expense types'],
     ])('refuses %s', async (expenseType, message) => {
       const { text, sent } = await preview('concur_create_expense', { ...base, expenseType }, [header({ expenseTypes: LIVE })]);
       expect(sent).toHaveLength(1);
       expect(text).toContain(message);
+    });
+
+    it('names the types under a category the caller picked', async () => {
+      const { text } = await preview('concur_create_expense', { ...base, expenseType: '01. Travel Expenses' }, [
+        header({ expenseTypes: LIVE }),
+      ]);
+      expect(text).toContain('"01. Travel Expenses" is a category of expense types, not one itself.');
+      expect(text).toContain('Hotel Costs (01. Travel Expenses) = 01235; Lodging (01. Travel Expenses) = 01056');
+      expect(text).not.toContain('Individual Meals');
     });
   });
 
