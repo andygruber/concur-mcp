@@ -167,6 +167,15 @@ describe('concur_add_itemization', () => {
     expect(t.sent.map((s) => s.query)).toEqual([NEW_EXPENSE_FORM, GET_EXPENSE]);
   });
 
+  it('refuses to itemize an itemization, naming its parent, before reading the form', async () => {
+    const t = await toolHarness(registerItemizationTools, [header(), parent([], { id: ITEM, parentExpenseId: PARENT })]);
+    harness = t.harness;
+    const result = await t.harness.callTool('concur_add_itemization', { ...args, expenseId: ITEM });
+    expect(textOf(result)).toContain(`Expense ${ITEM} is itself an itemization`);
+    expect(textOf(result)).toContain(`expenseId: "${PARENT}"`);
+    expect(t.sent.map((s) => s.query)).toEqual([NEW_EXPENSE_FORM, GET_EXPENSE]);
+  });
+
   it('reports a still-empty required VAT rate as missingRequired', async () => {
     const t = await toolHarness(registerItemizationTools, [header(), parent(), itemForm()]);
     harness = t.harness;

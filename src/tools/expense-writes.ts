@@ -1244,6 +1244,12 @@ export function registerItemizationTools(server: McpServer, client: ConcurClient
       const type = resolveExpenseType(details.expenseTypes ?? [], args.expenseType);
 
       const parent = await readExpense(client, userId, reportId, expenseId);
+      const grandparent = parent.employee?.expenseReport?.entry?.parentExpenseId;
+      if (grandparent) {
+        throw new McpToolError(`Expense ${expenseId} is itself an itemization; only a parent expense can be itemized.`, {
+          hint: `Itemize its parent instead: expenseId: "${grandparent}".`,
+        });
+      }
       const budget = itemizationBudget(parent);
       if (args.amount > budget.remaining + 0.005) {
         throw new McpToolError(
